@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="author" content="Bahadır Başoğlu">
+  <meta name="company" content="MRF Group">
+  <title>4405 Ayşe Gümüşer İlkokulu — 3B İnteraktif Modeller</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --ink: #181c22;
+      --muted: #5a6472;
+      --border: #dcdfe5;
+      --accent: #1d4ed8;
+      --accent-ink: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand strong {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .direct {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 6px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .direct:hover { background: #eff6ff; }
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      background: #dce4ec;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    @media (max-width: 640px) {
+      .topbar { padding: 7px 10px; gap: 6px; }
+      .brand span { display: none; }
+      .direct { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong>4405 · 3B Modeller</strong>
+        <span>MRF Group</span>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="3B Model Seçimi"></nav>
+      <a class="direct" id="directLink" href="4405_3d_bim_interaktif.html" target="_blank" rel="noopener">Tam Sayfa ↗</a>
+    </header>
+    <main class="stage">
+      <iframe id="viewer" src="4405_3d_bim_interaktif.html" title="3B İnteraktif Model" allow="xr-spatial-tracking; fullscreen"></iframe>
+    </main>
+  </div>
+  <script>
+    const MODELS = [
+      { id: '4405',      label: '4405 Peyzaj & Bina', file: '4405_3d_bim_interaktif.html' },
+      { id: 'statik',    label: 'Statik Betonarme',   file: 'betonarme_statik_3d_interaktif.html' },
+      { id: 'betonarme', label: 'Betonarme',          file: 'betonarme_3d_interaktif.html' },
+      { id: 'toren',     label: 'Tören Alanı',        file: 'toren_3d_bim_interaktif.html' }
+    ];
+
+    const tabsEl = document.getElementById('tabs');
+    const frameEl = document.getElementById('viewer');
+    const directEl = document.getElementById('directLink');
+
+    function selectModel(id, pushHash) {
+      const m = MODELS.find(x => x.id === id) || MODELS[0];
+      frameEl.src = m.file;
+      directEl.href = m.file;
+      document.title = m.label + ' — 4405 3B Model';
+      for (const btn of tabsEl.querySelectorAll('.tab')) {
+        btn.classList.toggle('active', btn.dataset.id === m.id);
+      }
+      if (pushHash && location.hash !== '#' + m.id) {
+        history.replaceState(null, '', '#' + m.id);
+      }
+    }
+
+    MODELS.forEach(m => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab';
+      b.dataset.id = m.id;
+      b.textContent = m.label;
+      b.addEventListener('click', () => selectModel(m.id, true));
+      tabsEl.appendChild(b);
+    });
+
+    const initial = (location.hash || '').replace(/^#/, '').toLowerCase();
+    selectModel(initial || '4405', false);
+    window.addEventListener('hashchange', () => {
+      const h = (location.hash || '').replace(/^#/, '').toLowerCase();
+      if (h) selectModel(h, false);
+    });
+  </script>
+</body>
+</html>
